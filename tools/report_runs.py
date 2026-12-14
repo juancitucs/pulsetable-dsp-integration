@@ -15,7 +15,7 @@ def decimal(value: float, digits: int = 2) -> str:
     return f"{value:.{digits}f}".replace(".", ",")
 
 
-def configuration_rows(runs: list[dict]) -> list[dict]:
+def configuration_rows(runs: list[dict]) -> tuple[list[dict], list[dict]]:
     groups = {}
     for run in runs:
         _, _, _, instance_tag, _ = Path(str(run["file"])).stem.split("_")
@@ -23,6 +23,7 @@ def configuration_rows(runs: list[dict]) -> list[dict]:
         groups.setdefault(key, []).append(run)
 
     rows = []
+    complementary = []
     for (instances, requested), repetitions in sorted(groups.items()):
         low = min(run["min_frames"] for run in repetitions)
         high = max(run["max_frames"] for run in repetitions)
@@ -41,7 +42,26 @@ def configuration_rows(runs: list[dict]) -> list[dict]:
             "alcanza_presupuesto": over,
             "porcentaje_alcanza_presupuesto": 100 * over / blocks,
         })
-    return rows
+        detail = {"instancias": instances, "frames": requested}
+        for kind in ("dsp", "work"):
+            for stat in ("mean", "p50", "p95", "p99", "p100"):
+                values = [run[f"{kind}_us_{stat}"] for run in repetitions]
+                detail[f"{kind}_{stat}"] = decimal(max(values) if stat == "p100" else median(values))
+        detail.update(
+            bloques=blocks,
+            margen_minimo=decimal(min(run["min_work_margin_us"] for run in repetitions)),
+            proporcion=decimal(100 * over / blocks, 4),
+            cpal=sum(int(run["cpal_errors"]) for run in repetitions),
+            cpal_xrun=sum(int(run["cpal_xrun_errors"]) for run in repetitions),
+            primer_error=next(
+                (run["first_cpal_error"] for run in repetitions if int(run["cpal_errors"])),
+                "Ninguno",
+            ),
+            # El CSV del anfitrión no contiene mediciones del servidor.
+            pipewire_xrun="ND",
+        )
+        complementary.append(detail)
+    return rows, complementary
 
 
 def save_plot(rows: list[dict], path: Path) -> None:
@@ -78,9 +98,10 @@ def main() -> None:
     if not files:
         parser.error("no se encontraron mediciones")
     runs = [summarize(path) for path in files]
-    if any(run["blocks"] == 0 or run["requested_frames"] == "not_recorded" for run in runs):
+    required_metadata = ("requested_frames", "cpal_errors", "cpal_xrun_errors", "first_cpal_error")
+    if any(run["blocks"] == 0 or any(run[key] == "not_recorded" for key in required_metadata) for run in runs):
         parser.error("hay registros vacíos o sin metadatos de configuración")
-    rows = configuration_rows(runs)
+    rows, complementary = configuration_rows(runs)
     display = []
     for row in rows:
         display.append({
@@ -90,6 +111,7 @@ def main() -> None:
         })
     write_csv(args.output / "por_configuracion.csv", display)
     write_csv(args.output / "por_ejecucion.csv", runs)
+    write_csv(args.output / "estadisticos-complementarios.csv", complementary)
     save_plot(rows, args.output / "tiempos_p99.pdf")
 
 

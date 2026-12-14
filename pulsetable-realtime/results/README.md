@@ -26,3 +26,11 @@ uv run tools/report_runs.py /ruta/a/los/csv pulsetable-realtime/results/tesis
 La figura presenta la mediana de los P99 de las repeticiones para cada
 configuración. El resumen tabular incluye además el máximo de trabajo y
 el menor margen observado.
+
+
+El archivo `estadisticos-complementarios.csv` añade la media, la mediana, el
+P95 y el P99 de DSP y trabajo, agregados como medianas de las ejecuciones.
+El máximo y el margen mínimo son extremos observados. La proporción usa el
+total de bloques válidos por configuración. Se incluyen los conteos CPAL y el
+primer tipo de error informado en la primera repetición con errores. ND
+indica que los CSV del anfitrión no contienen xruns del servidor PipeWire.
