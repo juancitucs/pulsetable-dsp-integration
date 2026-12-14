@@ -1,0 +1,19 @@
+# Rust
+/target/
+
+# Python and uv
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Routine runs and derived summaries. The archived thesis dataset is versioned.
+/results/
+/pulsetable-realtime/results/measurements*.csv
+/pulsetable-realtime/results/run_summaries.csv
+/pulsetable-realtime/results/configuration_summaries.csv

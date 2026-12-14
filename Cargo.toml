@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = [
+    "pulsetable-dsp",
+    "pulsetable-realtime",
+    "pulsetable-vst",
+    "xtask",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+authors = ["Juan Edwin Calizaya Llanos"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

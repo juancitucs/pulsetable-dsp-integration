@@ -1,0 +1,12 @@
+[project]
+name = "pulsetable-tools"
+version = "0.1.0"
+description = "Preparación y análisis fuera de línea del proyecto de pulsetables"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+]
+
+[tool.uv]
+package = false
