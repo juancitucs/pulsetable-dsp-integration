@@ -21,3 +21,9 @@ bloque y tomar el máximo de las tres repeticiones sin redondeo previo.
 Bueno si el máximo es ≤ 80 %, no favorable si es mayor. La hipótesis requiere
 12 de 12 buenas. El 100 % agota el presupuesto nominal. El tiempo termina
 antes de publicar telemetría y no mide la continuidad del servidor.
+
+En el primer intento el servidor imponía 512 frames al solicitar 128.
+Se interrumpió por incumplimiento del tamaño, sin usar esa captura parcial
+para evaluar la hipótesis. El script fija temporalmente el quantum de PipeWire
+para cada condición y restaura el valor previo al terminar. Este ajuste afecta
+a todo el servidor durante la serie.
