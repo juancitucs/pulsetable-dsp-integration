@@ -36,3 +36,22 @@ y quedó interrumpida. Para completar las tres repeticiones se repetirá esa
 ejecución tras la serie. Se aplica esta regla a toda captura con invalidación
 del flujo, independientemente de sus tiempos. Se conservarán los archivos
 interrumpidos y se comprobará por separado el máximo al incluir sus bloques.
+
+## Cierre de la serie del 20 de diciembre de 2026
+
+El archivo `pulsetable-realtime/results/validacion/mediciones.zip` reúne las
+36 repeticiones completas. El archivo `incidencias.zip` conserva los dos pares
+CSV excluidos. La segunda repetición de 1 instancia y 1024 frames se repuso al
+final con una ejecución individual y se archivó como rep2. Los 1338 bloques
+interrumpidos presentaron un máximo de 0,2847234375 %, por debajo del máximo
+de 0,514828125 % de esa configuración. Hubo una pausa del lanzador entre
+configuraciones y se reanudó la medición a partir de 8 instancias y 512 frames.
+
+En la segunda repetición de 8 instancias y 256 frames se guardaron 5624 bloques
+y dos avisos de CPAL. Solo consta el tipo del primero, DeviceNotAvailable.
+La ejecución se incluyó completa. El servidor no se monitorizó de forma
+independiente para detectar xruns. Otros programas pudieron usar audio en
+paralelo. No se atribuyen las diferencias entre series a una causa específica.
+
+El análisis de 189 820 bloques dio un máximo de 6,3539625 % para 32 instancias
+y 128 frames. Las doce configuraciones cumplieron el límite del 80 %.
