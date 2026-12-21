@@ -102,10 +102,13 @@ where
                 *sample = converted;
             }
         }
-        let work_us = callback_start.elapsed().as_secs_f64() * 1_000_000.0;
-
-        let record = BlockRecord::new(dsp_us, work_us, frames as u32, channels, sample_rate);
-        if producer.push(record).is_err() {
+        if let Ok(mut chunk) = producer.write_chunk(1) {
+            // Preparar la entrada antes de leer el reloj por última vez.
+            let record = &mut chunk.as_mut_slices().0[0];
+            *record = BlockRecord::new(dsp_us, 0.0, frames as u32, channels, sample_rate);
+            record.work_us = callback_start.elapsed().as_secs_f64() * 1_000_000.0;
+            chunk.commit_all();
+        } else {
             // El hilo de registro no ha podido seguir el ritmo.
             dropped.fetch_add(1, Ordering::Relaxed);
         }

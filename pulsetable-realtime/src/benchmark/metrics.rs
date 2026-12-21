@@ -5,9 +5,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-/// Mediciones crudas de un bloque. `work_us` termina antes del registro de
-/// telemetría y, por ello, no representa el tiempo integral del callback.
-#[derive(Clone, Copy, Debug)]
+/// Mediciones crudas de un bloque. `work_us` incluye preparar el registro en la cola
+/// pero termina antes de publicarlo y, por ello, no representa el tiempo integral del callback.
+#[derive(Clone, Copy, Debug, Default)]
 pub struct BlockRecord {
     pub dsp_us: f64,
     pub work_us: f64,
