@@ -27,3 +27,12 @@ Se interrumpió por incumplimiento del tamaño, sin usar esa captura parcial
 para evaluar la hipótesis. El script fija temporalmente el quantum de PipeWire
 para cada condición y restaura el valor previo al terminar. Este ajuste afecta
 a todo el servidor durante la serie.
+
+## Incidencias durante la validación
+
+PipeWire se reinició a las 22:45:26 del 20 de diciembre de 2026 (hora local).
+La segunda repetición de 1 instancia y 1024 frames registró StreamInvalidated
+y quedó interrumpida. Para completar las tres repeticiones se repetirá esa
+ejecución tras la serie. Se aplica esta regla a toda captura con invalidación
+del flujo, independientemente de sus tiempos. Se conservarán los archivos
+interrumpidos y se comprobará por separado el máximo al incluir sus bloques.
