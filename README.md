@@ -104,13 +104,26 @@ todo el servidor PipeWire. Evita grabar o reproducir audio durante la prueba.
 Para empaquetar una serie verificada usa
 `zip -j mediciones.zip results-validacion/*.csv` con un nombre de archivo nuevo.
 
-## Evaluación conjunta de rendimiento y estabilidad
+## Evaluación retrospectiva del plan
+
+La entrega usa la serie completa de `validacion/` con el instrumento de
+`1fe40b0`, cuyo cronometraje terminaba al llenar el búfer de salida.
+En `validacion.csv`, cuenta las filas con `umax <= 80` y `cpal == 0`.
+Once de doce cumplen ambas condiciones. Las doce cumplen el límite de
+tiempo. La combinación de ocho instancias y 256 frames registró dos
+avisos. La condición de estabilidad se aplicó después de medir.
+
+## Protocolo posterior para una serie independiente
+
+El piloto de duración se completó y la siguiente serie se interrumpió
+antes de cubrir las doce configuraciones. Esas capturas no forman parte
+del plan ni se publican como una validación completa.
 
 El [protocolo conjunto](VALIDACION_CONJUNTA.md) se fijó en `ee2a2c7`
 antes de medir. Esta versión amplió el cronometraje hasta la preparación
 del registro en la cola. La escritura de la duración, la publicación y el
-retorno siguen fuera del intervalo. Para reproducir las tablas a partir
-de los archivos publicados, desde la raíz del repositorio, ejecuta
+retorno siguen fuera del intervalo. Para analizar una futura serie completa con ambos ZIP en la carpeta
+indicada, desde la raíz del repositorio, ejecuta
 
 ```bash
 python -m unittest discover -s tools
