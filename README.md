@@ -77,7 +77,7 @@ mediciones locales quedan excluidas de Git por defecto.
 El código se distribuye bajo [MIT](LICENSE-MIT) o [Apache 2.0](LICENSE-APACHE),
 según elijas, tal como declara el workspace en `Cargo.toml`.
 
-## Evaluación del rendimiento temporal
+## Series anteriores de rendimiento temporal
 
 El [protocolo de validación](VALIDACION.md) fija el criterio del 80 % y
 documenta las capturas interrumpidas. El primer conjunto se analiza por
@@ -103,3 +103,50 @@ El proceso dura unos 21 minutos y modifica temporalmente el quantum de
 todo el servidor PipeWire. Evita grabar o reproducir audio durante la prueba.
 Para empaquetar una serie verificada usa
 `zip -j mediciones.zip results-validacion/*.csv` con un nombre de archivo nuevo.
+
+## Evaluación conjunta de rendimiento y estabilidad
+
+El [protocolo conjunto](VALIDACION_CONJUNTA.md) se fijó en `ee2a2c7`
+antes de medir. Esta versión amplió el cronometraje hasta la preparación
+del registro en la cola. La escritura de la duración, la publicación y el
+retorno siguen fuera del intervalo. Para reproducir las tablas a partir
+de los archivos publicados, desde la raíz del repositorio, ejecuta
+
+```bash
+python -m unittest discover -s tools
+python tools/analizar_conjunta.py pulsetable-realtime/results/conjunta
+```
+
+El análisis comprueba los doce ensayos del piloto y las 36 ejecuciones
+de la serie conjunta. Elige la duración a partir del piloto y clasifica
+cada configuración sin redondear. Los resultados históricos se mantienen
+en directorios independientes.
+
+### Repetir la captura en Linux con PipeWire
+
+Se necesitan `pw-top`, `pw-metadata`, `stdbuf` y `zip`. El script cambia
+el quantum del servidor durante las mediciones y restaura el anterior al
+salir. Evita otras sesiones de audio. Usa un directorio nuevo en cada serie.
+
+```bash
+set -e
+cargo build --locked --release -p pulsetable-realtime
+base=$(mktemp -d)
+mkdir "$base/datos"
+bash tools/serie_conjunta.sh piloto "$base/piloto"
+(cd "$base/piloto" && zip -q "$base/datos/piloto.zip" *s/*.csv)
+duracion=$(python tools/analizar_conjunta.py "$base/datos" --solo-piloto)
+bash tools/serie_conjunta.sh validacion "$base/serie" "$duracion"
+(cd "$base/serie/${duracion}s" && zip -q "$base/datos/mediciones.zip" *.csv)
+python tools/analizar_conjunta.py "$base/datos"
+python tools/monitor_conjunto.py "$base/piloto" "$base/serie" "$base/datos"
+```
+
+En el equipo de medición se empleó Clang 21. Cuando coexisten varias
+versiones se puede seleccionar la instalación antes de compilar con
+`export LIBCLANG_PATH=/usr/lib/llvm21/lib PATH=/usr/lib/llvm21/bin:$PATH BINDGEN_EXTRA_CLANG_ARGS=-resource-dir=/usr/lib/llvm21/lib/clang/21`.
+
+Las capturas completas de `pw-top` pueden contener los nombres de otras
+aplicaciones. Solo se publican las lecturas del nodo activo del prototipo
+en `pw-top.csv` y el resumen en `monitor.csv`. El máximo del contador ERR
+incluye el periodo de calentamiento y se interpreta por separado de CPAL.
