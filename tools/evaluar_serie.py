@@ -85,7 +85,7 @@ def main():
         writer.writeheader()
         writer.writerows(filas)
     print(sum(f["bloques"] for f in filas), "bloques,",
-          sum(f["nivel"] == "Bueno" for f in filas), "configuraciones buenas")
+          sum(f["nivel"] == "Bueno" for f in filas), "configuraciones con buen rendimiento temporal")
 
 
 if __name__ == "__main__":

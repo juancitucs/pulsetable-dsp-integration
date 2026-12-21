@@ -106,6 +106,13 @@ Para empaquetar una serie verificada usa
 
 ## Evaluación retrospectiva del plan
 
+Ejecuta `python tools/verificar_hipotesis.py` desde la raíz del repositorio.
+Lee el ZIP histórico, muestra las doce configuraciones, identifica la línea
+del máximo y los archivos con errores y evalúa ambos criterios sin redondear.
+Si el proyecto Typst está en la carpeta superior, también coteja las doce
+filas con `assets/resultados/validacion.csv`, fuente de la tabla 7 y la figura 5.
+El comando funciona sin dispositivo de audio y sin dependencias externas.
+
 La entrega usa la serie completa de `validacion/` con el instrumento de
 `1fe40b0`, cuyo cronometraje terminaba al llenar el búfer de salida.
 En `validacion.csv`, cuenta las filas con `umax <= 80` y `cpal == 0`.
