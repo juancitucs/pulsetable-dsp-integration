@@ -50,6 +50,8 @@ def evaluar(archivo):
                               backend="pipewire", telemetry_dropped="0")
             if any(meta[k] != v for k, v in requisitos.items()):
                 raise ValueError(f"{base}: revisar condiciones o pérdidas de telemetría")
+            if meta["first_cpal_error"] == "StreamInvalidated":
+                raise ValueError(f"{base}: flujo interrumpido, conservar aparte y repetir")
             errores += int(meta["cpal_errors"])
             n = 0
             for fila in registros(archivo, base + ".csv"):

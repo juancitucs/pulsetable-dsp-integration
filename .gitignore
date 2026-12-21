@@ -17,3 +17,4 @@ __pycache__/
 /pulsetable-realtime/results/measurements*.csv
 /pulsetable-realtime/results/run_summaries.csv
 /pulsetable-realtime/results/configuration_summaries.csv
+/results-validacion/

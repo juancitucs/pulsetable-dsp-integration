@@ -76,3 +76,30 @@ mediciones locales quedan excluidas de Git por defecto.
 
 El código se distribuye bajo [MIT](LICENSE-MIT) o [Apache 2.0](LICENSE-APACHE),
 según elijas, tal como declara el workspace en `Cargo.toml`.
+
+## Evaluación del rendimiento temporal
+
+El [protocolo de validación](VALIDACION.md) fija el criterio del 80 % y
+documenta las capturas interrumpidas. El primer conjunto se analiza por
+separado porque la hipótesis se formuló después de conocer esos datos.
+Para reproducir las tablas de máximos basta Python 3.11 o posterior.
+
+```bash
+python -m unittest discover -s tools
+python tools/evaluar_serie.py pulsetable-realtime/results/tesis/mediciones.zip preliminar.csv
+python tools/evaluar_serie.py pulsetable-realtime/results/validacion/mediciones.zip validacion.csv
+```
+
+Cada ZIP contiene 36 CSV de bloques y 36 de metadatos. El programa exige
+los doce pares de carga y sus tres repeticiones. Comprueba los frames
+recibidos, la tasa, los canales y la cobertura del registro. Calcula el
+porcentaje por bloque antes de buscar el máximo. La columna `agotados`
+cuenta intervalos con uso de al menos el 100 %. La columna `cpal` resume
+notificaciones de la biblioteca. Ninguna mide xruns del servidor.
+
+Para obtener otra serie, compila el anfitrión en modo release y ejecuta
+`bash tools/validar.sh results-validacion` desde la raíz del proyecto.
+El proceso dura unos 21 minutos y modifica temporalmente el quantum de
+todo el servidor PipeWire. Evita grabar o reproducir audio durante la prueba.
+Para empaquetar una serie verificada usa
+`zip -j mediciones.zip results-validacion/*.csv` con un nombre de archivo nuevo.

@@ -1,5 +1,6 @@
-# Protocolo de pruebas
+# Protocolo de pruebas preliminares
 
+Para la segunda serie, consultar el [protocolo de validación](../../VALIDACION.md).
 ## Condiciones
 
 - Compilación del prototipo en modo release.
