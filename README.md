@@ -118,7 +118,11 @@ La entrega usa la serie completa de `validacion/` con el instrumento de
 En `validacion.csv`, cuenta las filas con `umax <= 80` y `cpal == 0`.
 Once de doce cumplen ambas condiciones. Las doce cumplen el límite de
 tiempo. La combinación de ocho instancias y 256 frames registró dos
-avisos. La condición de estabilidad se aplicó después de medir.
+avisos en una misma repetición. Para evaluar el predominio se lee cada
+ejecución por separado. Se observaron 35 de 36 favorables. El punto de
+corte del 50 % define una mayoría. La hipótesis de predominio y el criterio
+de estabilidad son retrospectivos. La cola binomial y el intervalo exacto
+son ilustrativos porque no se acreditaron independencia y probabilidad común.
 
 ## Protocolo posterior para una serie independiente
 
