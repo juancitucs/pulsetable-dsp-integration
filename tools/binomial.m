@@ -8,6 +8,8 @@ unwind_protect
   archivos = unzip(archivo, carpeta);
   assert(numel(archivos) == 72);
   n = x = bloques = avisos = 0;
+  % Instancias, frames, repetición, bloques, utilización máxima (%), errores CPAL, favorable.
+  detalle = [];
   for i = [1 8 32]
     for f = [128 256 512 1024]
       for rep = 1:3
@@ -32,6 +34,7 @@ unwind_protect
         favorable = (pico <= 80 && errores == 0);
         fprintf(2, "%s  bloques=%d  Umax=%.7f%%  CPAL=%d  favorable=%d\n", ...
                 base, rows(datos), pico, errores, favorable);
+        detalle(end+1,:) = [i, f, rep, rows(datos), pico, errores, favorable];
         n += 1;
         x += favorable;
         bloques += rows(datos);
@@ -52,9 +55,16 @@ unwind_protect
     inferior = betaincinv(alfa, x, n-x+1);
     assert(abs(cola - betainc(p0, x, n-x+1)) < 1e-14);
   endif
+  % Para cada recuento r, P(X >= r) en el límite de la hipótesis nula.
+  colas = betainc(p0, 1:n, n:-1:1);
+  critico = find(colas <= alfa, 1);
+  assert(critico > 1 && colas(critico-1) > alfa);
+  assert(abs(colas(x) - cola) < 1e-14);
   disp(jsonencode(struct("octave", version(), "bloques", bloques, "n", n, ...
     "x", x, "avisos", avisos, "p0", p0, "alfa", alfa, "valor_p", cola, ...
-    "inferior", inferior, "superior", 1)));
+    "inferior", inferior, "superior", 1, "detalle", detalle, ...
+    "critico", critico, "cola_critica", colas(critico), ...
+    "cola_previa", colas(critico-1))));
 unwind_protect_cleanup
   if isfolder(carpeta)
     for file = glob(fullfile(carpeta, "*.csv"))'
