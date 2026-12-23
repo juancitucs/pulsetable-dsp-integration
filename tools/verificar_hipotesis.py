@@ -1,6 +1,7 @@
-"""Reproduce la tabla 7 y evalúa retrospectivamente la hipótesis del plan."""
+"""Contrasta las doce medias de máximos con tres ejecuciones por carga."""
 import csv
-from math import comb
+from math import sqrt, hypot
+from statistics import mean, stdev
 from decimal import Decimal
 from pathlib import Path
 from zipfile import ZipFile
@@ -20,11 +21,11 @@ def comprobar_tabla(filas):
         tabla = list(csv.DictReader(archivo))
     if tabla != [{k: str(v) for k, v in fila.items()} for fila in filas]:
         raise ValueError("El CSV de Typst difiere del cálculo. Revisar antes de presentar.")
-    print("Las 12 filas coinciden con el CSV de la tabla 7 y la figura 5.")
+    print("Las 12 filas coinciden con el CSV de los máximos globales archivados.")
 
 
 def mostrar_origen(archivo, pico):
-    print("\nOrigen de la mayor utilización de la tabla 7")
+    print("\nOrigen de la mayor utilización por ejecución")
     for rep in REPETICIONES:
         ruta = nombre(pico["instancias"], pico["frames"], rep) + ".csv"
         for linea, fila in enumerate(registros(archivo, ruta), start=2):
@@ -42,59 +43,49 @@ def mostrar_origen(archivo, pico):
                 print(ruta, "avisos =", meta["cpal_errors"], "primer tipo =", meta["first_cpal_error"])
 
 
-def contar_ejecuciones(archivo, filas):
-    # Una ejecución con varios avisos solo cuenta una vez como desfavorable.
-    exitos = []
+def contraste(maximos):
+    """Cola izquierda para gl=2. La forma racionalizada evita cancelación."""
+    if len(maximos) != 3:
+        raise ValueError("La fórmula cerrada requiere tres observaciones")
+    media = mean(maximos)
+    ee = stdev(maximos) / sqrt(3)
+    if not ee:
+        return None
+    t = (media - float(LIMITE)) / ee
+    h = hypot(t, sqrt(2))
+    cola = 1 / (h * (h + abs(t)))
+    p = cola if t <= 0 else 1 - cola
+    # Cuantil 0,95 de t con dos grados de libertad.
+    superior = media + ee * .90 * sqrt(2 / (1 - .90**2))
+    return t, p, superior
+
+
+def pruebas(archivo, filas):
     for fila in filas:
         i, f = fila["instancias"], fila["frames"]
+        maximos = []
         for rep in REPETICIONES:
-            base = nombre(i, f, rep)
-            meta, = registros(archivo, base + ".metadata.csv")
+            ruta = nombre(i, f, rep) + ".csv"
             pico = max(porcentaje(Decimal(b["work_us"]), f, int(b["sample_rate"]))
-                       for b in registros(archivo, base + ".csv"))
-            exitos.append(pico <= LIMITE and int(meta["cpal_errors"]) == 0)
-    return sum(exitos), len(exitos)
-
-
-def cola(n, k, p):
-    return sum(comb(n, j) * p**j * (1-p)**(n-j) for j in range(k, n+1))
-
-
-def referencia(n, k):
-    # Inversión de la cola binomial para el límite exacto inferior unilateral del 95 %.
-    lo, hi = 0.0, 1.0
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        if cola(n, k, mid) < .05:
-            lo = mid
-        else:
-            hi = mid
-    return cola(n, k, .5), lo
+                       for b in registros(archivo, ruta))
+            maximos.append(float(pico))
+        yield i, f, maximos, contraste(maximos), fila["cpal"]
 
 
 def main():
-    print(ZIP)
     with ZipFile(ZIP) as archivo:
         filas = list(evaluar(archivo))
         comprobar_tabla(filas)
-        k, n = contar_ejecuciones(archivo, filas)
-        print("Inst. Frames Bloques  Uso máx. (%)  CPAL  Cumple ambas")
-        tiempo = estabilidad = ambas = 0
-        for r in filas:
-            temporal = r["umax"] <= LIMITE
-            estable = r["cpal"] == 0
-            tiempo += temporal
-            estabilidad += estable
-            ambas += temporal and estable
-            print(f"{r['instancias']:5} {r['frames']:6} {r['bloques']:7} {r['umax']:13.2f}"
-                  f" {r['cpal']:5}  {'Sí' if temporal and estable else 'No'}")
+        serie = list(pruebas(archivo, filas))
+        print("Inst. Frames    Media       t         p         LS95   CPAL")
+        for i, f, u, prueba, errores in serie:
+            valores = "%9.2f %10.4g %8.3f" % prueba if prueba else "Contraste no definido"
+            print(f"{i:4} {f:6} {mean(u):8.3f} {valores} {errores:5}")
         mostrar_origen(archivo, max(filas, key=lambda r: r["umax"]))
-    print(f"\n{sum(r['ejecuciones'] for r in filas)} ejecuciones, {sum(r['bloques'] for r in filas)} bloques.")
-    print(f"Tiempo ≤ {LIMITE} %: {tiempo}/12. Cero avisos: {estabilidad}/12. Ambas: {ambas}/12.")
-    print(f"Ejecuciones favorables: {k}/{n} ({100*k/n:.2f} %). Predominio observado: {2*k > n}.")
-    valor, limite = referencia(n, k)
-    print(f"Solo como referencia bajo independencia y probabilidad común: p = {valor:.6g}, "
-          f"IC unilateral del 95 % [{limite:.6f}, 1]. Supuestos sin verificar.")
+    if all(r[3] for r in serie):
+        p = max(r[3][1] for r in serie)
+        print(f"p global = {p:.10g}. Rechazo bajo el modelo: {p <= .05}.")
+    print("Análisis exploratorio. Independencia y normalidad sin verificar.")
 
 
 if __name__ == "__main__":

@@ -104,42 +104,15 @@ todo el servidor PipeWire. Evita grabar o reproducir audio durante la prueba.
 Para empaquetar una serie verificada usa
 `zip -j mediciones.zip results-validacion/*.csv` con un nombre de archivo nuevo.
 
-## Evaluación retrospectiva del plan
+## Contraste temporal retrospectivo
 
 Ejecuta `python tools/verificar_hipotesis.py` desde la raíz del repositorio.
-Lee el ZIP histórico, muestra las doce configuraciones, identifica la línea
-del máximo y los archivos con errores y evalúa ambos criterios sin redondear.
-Si el proyecto Typst está en la carpeta superior, también coteja las doce
-filas con `assets/resultados/validacion.csv`, fuente de la tabla 7 y la figura 5.
-El comando funciona sin dispositivo de audio y sin dependencias externas.
-
-La entrega usa la serie completa de `validacion/` con el instrumento de
-`1fe40b0`, cuyo cronometraje terminaba al llenar el búfer de salida.
-En `validacion.csv`, cuenta las filas con `umax <= 80` y `cpal == 0`.
-Once de doce cumplen ambas condiciones. Las doce cumplen el límite de
-tiempo. La combinación de ocho instancias y 256 frames registró dos
-avisos en una misma repetición. Para evaluar el predominio se lee cada
-ejecución por separado. Se observaron 35 de 36 favorables. El punto de
-corte del 50 % define una mayoría. La hipótesis de predominio y el criterio
-de estabilidad son retrospectivos. La cola binomial y el intervalo exacto
-son ilustrativos porque no se acreditaron independencia y probabilidad común.
-
-### Cálculo de la página 39 en GNU Octave
-
-Desde la raíz de este repositorio ejecuta `octave-cli -q tools/binomial.m`.
-No requiere el paquete statistics. Se comprobó con GNU Octave 11.3.0.
-El programa lee el ZIP histórico, informa cada repetición por la salida de
-error y escribe en la salida estándar el JSON de la tabla 11. Para comparar
-con el proyecto Typst situado en el directorio superior, ejecuta
-
-```bash
-octave-cli -q tools/binomial.m > /tmp/binomial.json
-cmp /tmp/binomial.json ../assets/resultados/binomial.json
-```
-
-El campo octave registra la versión del programa. La prueba unilateral
-suma las probabilidades de 35 y 36 éxitos para p = 0,5. El límite inferior
-de Clopper–Pearson se obtiene con la inversa de la beta incompleta regularizada.
+Se verifica el ZIP de validación medido con la versión `1fe40b0`. El cronometraje
+terminaba al llenar el búfer. El script recupera tres máximos por configuración
+y aplica la prueba t de cola izquierda contra el 80 %, con dos grados de libertad.
+El mayor valor p de las doce pruebas corresponde al contraste global de
+intersección y unión. Las tres repeticiones no permiten comprobar la normalidad.
+Se informa el número de errores de CPAL por separado.
 
 ## Protocolo posterior para una serie independiente
 
