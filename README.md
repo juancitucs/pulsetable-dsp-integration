@@ -124,6 +124,23 @@ corte del 50 % define una mayoría. La hipótesis de predominio y el criterio
 de estabilidad son retrospectivos. La cola binomial y el intervalo exacto
 son ilustrativos porque no se acreditaron independencia y probabilidad común.
 
+### Cálculo de la página 39 en GNU Octave
+
+Desde la raíz de este repositorio ejecuta `octave-cli -q tools/binomial.m`.
+No requiere el paquete statistics. Se comprobó con GNU Octave 11.3.0.
+El programa lee el ZIP histórico, informa cada repetición por la salida de
+error y escribe en la salida estándar el JSON de la tabla 11. Para comparar
+con el proyecto Typst situado en el directorio superior, ejecuta
+
+```bash
+octave-cli -q tools/binomial.m > /tmp/binomial.json
+cmp /tmp/binomial.json ../assets/resultados/binomial.json
+```
+
+El campo octave registra la versión del programa. La prueba unilateral
+suma las probabilidades de 35 y 36 éxitos para p = 0,5. El límite inferior
+de Clopper–Pearson se obtiene con la inversa de la beta incompleta regularizada.
+
 ## Protocolo posterior para una serie independiente
 
 El piloto de duración se completó y la siguiente serie se interrumpió
